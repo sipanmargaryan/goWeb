@@ -6,6 +6,9 @@
 *.so
 *.dylib
 
+# Air
+tmp/
+
 # Test and build output
 *.test
 *.out
