@@ -2,11 +2,16 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-cmd = "go build -o ./tmp/main ./cmd/api"
+cmd = "go build -buildvcs=false -o ./tmp/main ./cmd/api"
 bin = "./tmp/main"
 
 include_ext = ["go"]
-exclude_dir = ["tmp", "vendor"]
+
+exclude_dir = [
+    "tmp",
+    "vendor",
+    "docs"
+]
 
 delay = 1000
 

@@ -7,7 +7,8 @@ type User struct {
 
 	CreatedAt time.Time
 	UpdatedAt time.Time
-	Name      string
-	Email     string `gorm:"unique"`
-	Password  string
+
+	Name     string `gorm:"not null"`
+	Email    string `gorm:"uniqueIndex;not null"`
+	Password string `gorm:"not null"`
 }

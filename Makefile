@@ -1,4 +1,6 @@
+include .env
 APP_NAME=goweb
+DB_URL=postgres://$(DB_USER):$(DB_PASS)@localhost:$(DB_PORT)/$(DB_NAME)?sslmode=disable
 
 .PHONY: build run down logs restart clean
 
@@ -19,7 +21,7 @@ restart:
 	docker compose up -d
 
 swagger:
-	swag init -g cmd/api/main.go
+	swag init -g cmd/api/main.go --parseDependency --parseInternal
 	
 logs:
 	docker compose logs -f
@@ -47,3 +49,26 @@ fmt:
 
 tidy:
 	go mod tidy
+
+
+# =========================
+# Migrations
+# =========================
+
+migrate-create:
+	migrate create -ext sql -dir migrations -seq $(name)
+
+migrate-up:
+	migrate -path migrations -database "$(DB_URL)" up
+
+migrate-down:
+	migrate -path migrations -database "$(DB_URL)" down 1
+
+migrate-down-all:
+	migrate -path migrations -database "$(DB_URL)" down -all
+
+migrate-version:
+	migrate -path migrations -database "$(DB_URL)" version
+
+migrate-force:
+	migrate -path migrations -database "$(DB_URL)" force $(version)

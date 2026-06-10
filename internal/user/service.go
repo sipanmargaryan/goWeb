@@ -1,33 +1,36 @@
 package user
 
-import "context"
+import (
+	"context"
+	"goWeb/internal/config"
+)
 
 type UserService interface {
-	CreateUser(
+	GetUserById(
 		ctx context.Context,
-		req CreateUserRequest,
-	) (User, error)
+		userId uint,
+	) (*User, error)
 }
 
 type userService struct {
-	repo UserRepository
+	repo   UserRepository
+	config *config.Config
 }
 
-func NewUserService(repo UserRepository) UserService {
+func NewUserService(repo UserRepository, config *config.Config) UserService {
 	return &userService{
-		repo: repo,
+		repo:   repo,
+		config: config,
 	}
 }
 
-func (service *userService) CreateUser(
+func (service *userService) GetUserById(
 	ctx context.Context,
-	req CreateUserRequest,
-) (User, error) {
+	userID uint,
+) (*User, error) {
 
-	user := User{
-		Name:  req.Name,
-		Email: req.Email,
-	}
-
-	return service.repo.Create(ctx, user)
+	return service.repo.GetUserById(
+		ctx,
+		userID,
+	)
 }

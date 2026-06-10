@@ -1,7 +1,9 @@
 package user
 
 import (
+	"errors"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -18,37 +20,45 @@ func NewUserHandler(
 	}
 }
 
-// CreateUser godoc
-// @Summary Create a user
-// @Description Create a new user
-// @Tags users
-// @Accept json
-// @Produce json
-// @Param user body user.CreateUserRequest true "User data"
-// @Success 201 {object} map[string]interface{}
-// @Failure 400 {object} map[string]interface{}
-// @Router /users [post]
-func (handler *UserHandler) CreateUser(c *gin.Context) {
-	var req CreateUserRequest
+// GetUserById godoc
+//
+//	@Summary		Get user by ID
+//	@Description	Get a user by their ID
+//	@Tags			users
+//	@Produce		json
+//	@Param			id	path		int	true	"User ID"
+//	@Success		200	{object}	User
+//	@Failure		400	{object}	response.ErrorResponse
+//	@Failure		404	{object}	response.ErrorResponse
+//	@Failure		500	{object}	response.ErrorResponse
+//	@Router			/users/{id} [get]
+func (handler *UserHandler) GetUserById(
+	c *gin.Context,
+) {
 
-	if err := c.ShouldBindJSON(&req); err != nil {
+	userID, err := strconv.ParseUint(
+		c.Param("id"),
+		10,
+		64,
+	)
+	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"error": err.Error(),
+			"error": "Invalid user id",
 		})
 		return
 	}
 
-	user, err := handler.service.CreateUser(
+	user, err := handler.service.GetUserById(
 		c.Request.Context(),
-		req,
+		uint(userID),
 	)
 
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
+	if errors.Is(err, ErrUserNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{
 			"error": err.Error(),
 		})
 		return
 	}
 
-	c.JSON(http.StatusCreated, user)
+	c.JSON(http.StatusOK, user)
 }
