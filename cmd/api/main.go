@@ -1,3 +1,11 @@
+// @title Go Web API
+// @version 1.0
+// @BasePath /api/v1
+
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+
 package main
 
 import (
@@ -9,7 +17,7 @@ import (
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 
-	"goWeb/docs"
+	_ "goWeb/docs"
 
 	"goWeb/internal/config"
 	"goWeb/internal/database"
@@ -32,7 +40,6 @@ func main() {
 	router.SetTrustedProxies(nil)         // For local development
 
 	if cfg.Enviroment == "local" {
-		docs.SwaggerInfo.BasePath = "/api/v1"
 		router.GET(
 			"/swagger/*any",
 			ginSwagger.WrapHandler(swaggerFiles.Handler),

@@ -5,6 +5,7 @@ import (
 
 	"goWeb/internal/auth"
 	"goWeb/internal/config"
+	"goWeb/internal/middleware"
 	"goWeb/internal/user"
 )
 
@@ -15,13 +16,20 @@ func Register(router *gin.Engine, app *config.App) {
 	userService := user.NewUserService(userRepo, app.Config)
 	userHandler := user.NewUserHandler(userService)
 
-	user.RegisterRoutes(
-		api.Group("/users/"),
-		userHandler,
+	refreshTokenRepo := auth.NewRefreshTokenRepository(app.DB)
+	authService := auth.NewAuthService(userRepo, refreshTokenRepo, app.Config)
+	authHandler := auth.NewAuthHandler(authService)
+
+	authMiddleware := middleware.Auth(
+		authService,
 	)
 
-	authService := auth.NewAuthService(userRepo, app.Config)
-	authHandler := auth.NewAuthHandler(authService)
+	protectedUsers := api.Group("/users")
+	protectedUsers.Use(authMiddleware)
+	user.RegisterRoutes(
+		protectedUsers,
+		userHandler,
+	)
 
 	auth.RegisterRoutes(
 		api.Group("/auth"),

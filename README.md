@@ -12,46 +12,6 @@ A REST API built with Go, Gin, PostgreSQL, GORM, Docker, and Swagger/OpenAPI.
 * Air (Hot Reload)
 * Swagger / OpenAPI
 
----
-
-## Project Structure
-
-```text
-.
-├── cmd
-│   └── api
-│       └── main.go
-│
-├── docs
-│   ├── docs.go
-│   ├── swagger.json
-│   └── swagger.yaml
-│
-├── internal
-│   ├── config
-│   │   └── config.go
-│   │
-│   ├── database
-│   │   └── database.go
-│   │
-│   └── user
-│       ├── dto.go
-│       ├── handler.go
-│       ├── model.go
-│       ├── repository.go
-│       └── service.go
-│
-├── migrations
-│
-├── .air.toml
-├── .env
-├── Dockerfile
-├── Dockerfile.dev
-├── docker-compose.yml
-├── Makefile
-├── go.mod
-└── go.sum
-```
 
 ---
 

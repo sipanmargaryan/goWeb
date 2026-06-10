@@ -8,4 +8,5 @@ var (
 	ErrForbidden          = errors.New("forbidden")
 	ErrValidation         = errors.New("validation failed")
 	ErrEmailAlreadyExists = errors.New("email already exists")
+	ErrInvalidCredentials = errors.New("Invalid Credentials")
 )

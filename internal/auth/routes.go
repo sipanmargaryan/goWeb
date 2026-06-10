@@ -7,4 +7,7 @@ func RegisterRoutes(
 	handler *AuthHandler,
 ) {
 	router.POST("/registration", handler.Registration)
+	router.POST("/login", handler.Login)
+	router.POST("/refresh", handler.Refresh)
+	router.POST("/logout", handler.Logout)
 }
