@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"goWeb/internal/apperrors"
 	"goWeb/internal/config"
 	"goWeb/internal/user"
 )
@@ -33,7 +34,7 @@ func (service *authService) Registration(
 	_, err := service.repo.GetUserByEmail(ctx, req.Email)
 
 	if err == nil {
-		return nil, user.ErrEmailAlreadyExists
+		return nil, apperrors.ErrEmailAlreadyExists
 	}
 
 	hashedPassword, err := HashPassword(req.Password)

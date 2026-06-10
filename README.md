@@ -71,17 +71,6 @@ Optional:
 
 Create a `.env` file:
 
-```env
-APP_PORT=8080
-
-DB_HOST=postgres
-DB_PORT=5432
-
-DB_USER=postgres
-DB_PASSWORD=postgres
-DB_NAME=mydb
-```
-
 ---
 
 ## Getting Started
@@ -116,21 +105,6 @@ Remove containers and volumes:
 make clean
 ```
 
----
-
-## Development
-
-Start development environment:
-
-```bash
-make dev
-```
-
-Features:
-
-* Hot reload with Air
-* PostgreSQL running in Docker
-* Automatic rebuild on file changes
 
 ---
 

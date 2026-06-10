@@ -2,7 +2,6 @@ package user
 
 import (
 	"context"
-	"errors"
 	"gorm.io/gorm"
 )
 
@@ -32,11 +31,7 @@ func (repo *userRepository) Create(
 		Create(user).
 		Error
 
-	if err != nil {
-		return nil, err
-	}
-
-	return user, nil
+	return user, err
 }
 
 func (repo *userRepository) GetUserByEmail(
@@ -66,9 +61,5 @@ func (repo *userRepository) GetUserById(
 		First(&user, userID).
 		Error
 
-	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, ErrUserNotFound
-	}
-
-	return &user, nil
+	return &user, err
 }

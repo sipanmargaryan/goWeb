@@ -2,6 +2,7 @@ package user
 
 import (
 	"context"
+	"goWeb/internal/apperrors"
 	"goWeb/internal/config"
 )
 
@@ -29,8 +30,14 @@ func (service *userService) GetUserById(
 	userID uint,
 ) (*User, error) {
 
-	return service.repo.GetUserById(
+	user, err := service.repo.GetUserById(
 		ctx,
 		userID,
 	)
+
+	if err != nil {
+		return nil, apperrors.ErrNotFound
+	}
+
+	return user, nil
 }

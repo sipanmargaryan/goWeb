@@ -1,9 +1,10 @@
 package main
 
 import (
+	"log"
+
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
-	"log"
 
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
@@ -12,6 +13,7 @@ import (
 
 	"goWeb/internal/config"
 	"goWeb/internal/database"
+	"goWeb/internal/middleware"
 	"goWeb/internal/routes"
 )
 
@@ -26,7 +28,8 @@ func main() {
 	}
 
 	router := gin.Default()
-	router.SetTrustedProxies(nil) // For local development
+	router.Use(middleware.ErrorHandler()) //Error handling moddleware
+	router.SetTrustedProxies(nil)         // For local development
 
 	if cfg.Enviroment == "local" {
 		docs.SwaggerInfo.BasePath = "/api/v1"

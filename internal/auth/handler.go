@@ -1,9 +1,7 @@
 package auth
 
 import (
-	"errors"
 	"github.com/gin-gonic/gin"
-	"goWeb/internal/user"
 	"net/http"
 )
 
@@ -46,10 +44,8 @@ func (handler *AuthHandler) Registration(c *gin.Context) {
 		req,
 	)
 
-	if errors.Is(err, user.ErrEmailAlreadyExists) {
-		c.JSON(http.StatusNotFound, gin.H{
-			"error": err.Error(),
-		})
+	if err != nil {
+		c.Error(err)
 		return
 	}
 

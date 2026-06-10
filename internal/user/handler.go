@@ -1,7 +1,6 @@
 package user
 
 import (
-	"errors"
 	"net/http"
 	"strconv"
 
@@ -53,12 +52,14 @@ func (handler *UserHandler) GetUserById(
 		uint(userID),
 	)
 
-	if errors.Is(err, ErrUserNotFound) {
-		c.JSON(http.StatusNotFound, gin.H{
-			"error": err.Error(),
-		})
+	if err != nil {
+		c.Error(err)
 		return
 	}
 
-	c.JSON(http.StatusOK, user)
+	c.JSON(http.StatusOK, UserResponse{
+		ID:    user.ID,
+		Name:  user.Name,
+		Email: user.Email,
+	})
 }
