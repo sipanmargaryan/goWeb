@@ -92,6 +92,7 @@ func (service *authService) Login(
 	req LoginRequest,
 ) (*TokenPair, error) {
 
+
 	userModel, err := service.repo.GetUserByEmail(
 		ctx,
 		req.Email,

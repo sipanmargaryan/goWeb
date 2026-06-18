@@ -11,6 +11,7 @@ package main
 import (
 	"log"
 
+	"github.com/gin-contrib/pprof"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 
@@ -25,6 +26,7 @@ import (
 	"goWeb/internal/routes"
 )
 
+
 func main() {
 
 	godotenv.Load()
@@ -35,7 +37,13 @@ func main() {
 		log.Fatal(err)
 	}
 
+	// *sql.DB is not a single connection. It's a connection pool manager. under the hood gorm uses sql/database package
+	sqlDB, err := db.DB()
+	sqlDB.SetMaxOpenConns(50)
+	sqlDB.SetMaxIdleConns(10)
+
 	router := gin.Default()
+	pprof.Register(router) // to check if we have goruotine leak, heap etc..
 	router.Use(middleware.ErrorHandler()) //Error handling moddleware
 	router.SetTrustedProxies(nil)         // For local development
 
