@@ -10,7 +10,7 @@ import (
 )
 
 type Config struct {
-	Enviroment string
+	Environment string
 	Database   DatabaseConfig
 	JWT        JWTConfig
 }
@@ -37,7 +37,7 @@ func Load() *Config {
 		panic(err)
 	}
 	return &Config{
-		Enviroment: os.Getenv("Environment"),
+		Environment: os.Getenv("Environment"),
 		Database: DatabaseConfig{
 			Host: os.Getenv("DB_HOST"),
 			Port: os.Getenv("DB_PORT"),

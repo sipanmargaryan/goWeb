@@ -10,6 +10,7 @@ package main
 
 import (
 	"log"
+	"time"
 
 	"github.com/gin-contrib/pprof"
 	"github.com/gin-gonic/gin"
@@ -41,13 +42,14 @@ func main() {
 	sqlDB, err := db.DB()
 	sqlDB.SetMaxOpenConns(50)
 	sqlDB.SetMaxIdleConns(10)
+	sqlDB.SetConnMaxLifetime(time.Hour)
 
 	router := gin.Default()
-	pprof.Register(router) // to check if we have goruotine leak, heap etc..
 	router.Use(middleware.ErrorHandler()) //Error handling moddleware
-	router.SetTrustedProxies(nil)         // For local development
 
-	if cfg.Enviroment == "local" {
+	if cfg.Environment == "local" {
+		router.SetTrustedProxies(nil)         // For local development
+		pprof.Register(router) // to check if we have goruotine leak, heap etc..
 		router.GET(
 			"/swagger/*any",
 			ginSwagger.WrapHandler(swaggerFiles.Handler),
