@@ -1,8 +1,8 @@
-include .env
+-include .env
 APP_NAME=goweb
 DB_URL=postgres://$(DB_USER):$(DB_PASS)@localhost:$(DB_PORT)/$(DB_NAME)?sslmode=disable
 
-.PHONY: build run down logs restart clean
+.PHONY: build run up down restart swagger logs clean shell ps db air test fmt tidy migrate-create migrate-up migrate-down migrate-down-all migrate-version migrate-force
 
 build:
 	docker compose build
@@ -36,7 +36,7 @@ ps:
 	docker compose ps
 
 db:
-	docker compose exec postgres psql -U postgres -d mydb
+	docker compose exec postgres psql -U $(DB_USER) -d $(DB_NAME)
 
 air:
 	air

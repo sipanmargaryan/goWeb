@@ -92,7 +92,6 @@ func (service *authService) Login(
 	req LoginRequest,
 ) (*TokenPair, error) {
 
-
 	userModel, err := service.repo.GetUserByEmail(
 		ctx,
 		req.Email,
@@ -113,6 +112,9 @@ func (service *authService) Login(
 		userModel.ID,
 		userModel.Email,
 	)
+	if err != nil {
+		return nil, err
+	}
 
 	err = service.refreshTokenRepo.DeleteByUserIDAndDevice(
 		ctx,

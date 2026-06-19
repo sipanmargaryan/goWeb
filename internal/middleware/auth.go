@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"net/http"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -18,8 +19,8 @@ func Auth(
 			"Authorization",
 		)
 
-		if authHeader == "" {
-			c.AbortWithStatus(401)
+		if !strings.HasPrefix(authHeader, "Bearer ") {
+			c.AbortWithStatus(http.StatusUnauthorized)
 			return
 		}
 
@@ -33,7 +34,7 @@ func Auth(
 		)
 
 		if err != nil {
-			c.AbortWithStatus(401)
+			c.AbortWithStatus(http.StatusUnauthorized)
 			return
 		}
 

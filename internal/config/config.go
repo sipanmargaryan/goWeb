@@ -11,8 +11,8 @@ import (
 
 type Config struct {
 	Environment string
-	Database   DatabaseConfig
-	JWT        JWTConfig
+	Database    DatabaseConfig
+	JWT         JWTConfig
 }
 
 type DatabaseConfig struct {

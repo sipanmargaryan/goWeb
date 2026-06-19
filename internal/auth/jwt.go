@@ -1,17 +1,20 @@
 package auth
 
 import (
-	"errors"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+
+	"goWeb/internal/apperrors"
 )
 
 const (
 	accessTokenTTL  = 15 * time.Minute
 	refreshTokenTTL = 30 * 24 * time.Hour
 	issuer          = "go-web"
+	accessSubject   = "access"
+	refreshSubject  = "refresh"
 )
 
 func (service *authService) GenerateTokenPair(
@@ -54,7 +57,7 @@ func (service *authService) generateAccessToken(
 		UserID: userID,
 		Email:  email,
 		RegisteredClaims: jwt.RegisteredClaims{
-			Subject:   "access",
+			Subject:   accessSubject,
 			Issuer:    issuer,
 			IssuedAt:  jwt.NewNumericDate(now),
 			ExpiresAt: jwt.NewNumericDate(now.Add(accessTokenTTL)),
@@ -83,6 +86,7 @@ func (service *authService) generateRefreshToken(
 		UserID: userID,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ID:        jti,
+			Subject:   refreshSubject,
 			Issuer:    issuer,
 			IssuedAt:  jwt.NewNumericDate(now),
 			ExpiresAt: jwt.NewNumericDate(now.Add(refreshTokenTTL)),
@@ -115,7 +119,7 @@ func (service *authService) ValidateAccessToken(
 		func(token *jwt.Token) (interface{}, error) {
 
 			if _, ok := token.Method.(*jwt.SigningMethodRSA); !ok {
-				return nil, errors.New("unexpected signing method")
+				return nil, apperrors.ErrUnauthorized
 			}
 
 			return service.config.JWT.PublicKey, nil
@@ -123,12 +127,15 @@ func (service *authService) ValidateAccessToken(
 	)
 
 	if err != nil {
-		return nil, err
+		return nil, apperrors.ErrUnauthorized
 	}
 
 	claims, ok := token.Claims.(*AccessClaims)
 	if !ok || !token.Valid {
-		return nil, errors.New("invalid token")
+		return nil, apperrors.ErrUnauthorized
+	}
+	if claims.Subject != accessSubject {
+		return nil, apperrors.ErrUnauthorized
 	}
 
 	return claims, nil
@@ -144,7 +151,7 @@ func (service *authService) ValidateRefreshToken(
 		func(token *jwt.Token) (interface{}, error) {
 
 			if _, ok := token.Method.(*jwt.SigningMethodRSA); !ok {
-				return nil, errors.New("unexpected signing method")
+				return nil, apperrors.ErrUnauthorized
 			}
 
 			return service.config.JWT.PublicKey, nil
@@ -152,12 +159,15 @@ func (service *authService) ValidateRefreshToken(
 	)
 
 	if err != nil {
-		return nil, err
+		return nil, apperrors.ErrUnauthorized
 	}
 
 	claims, ok := token.Claims.(*RefreshClaims)
 	if !ok || !token.Valid {
-		return nil, errors.New("invalid token")
+		return nil, apperrors.ErrUnauthorized
+	}
+	if claims.Subject != refreshSubject {
+		return nil, apperrors.ErrUnauthorized
 	}
 
 	return claims, nil

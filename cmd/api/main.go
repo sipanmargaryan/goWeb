@@ -27,7 +27,6 @@ import (
 	"goWeb/internal/routes"
 )
 
-
 func main() {
 
 	godotenv.Load()
@@ -40,6 +39,9 @@ func main() {
 
 	// *sql.DB is not a single connection. It's a connection pool manager. under the hood gorm uses sql/database package
 	sqlDB, err := db.DB()
+	if err != nil {
+		log.Fatal(err)
+	}
 	sqlDB.SetMaxOpenConns(50)
 	sqlDB.SetMaxIdleConns(10)
 	sqlDB.SetConnMaxLifetime(time.Hour)
@@ -48,8 +50,8 @@ func main() {
 	router.Use(middleware.ErrorHandler()) //Error handling moddleware
 
 	if cfg.Environment == "local" {
-		router.SetTrustedProxies(nil)         // For local development
-		pprof.Register(router) // to check if we have goruotine leak, heap etc..
+		router.SetTrustedProxies(nil) // For local development
+		pprof.Register(router)        // to check if we have goruotine leak, heap etc..
 		router.GET(
 			"/swagger/*any",
 			ginSwagger.WrapHandler(swaggerFiles.Handler),
@@ -63,5 +65,7 @@ func main() {
 
 	routes.Register(router, app)
 
-	router.Run(":8080")
+	if err := router.Run(":8080"); err != nil {
+		log.Fatal(err)
+	}
 }
